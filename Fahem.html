@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f6f4">
+<title>فاهم | Faheem</title>
+<style>
+  :root {
+    --g: #1fd18b;      /* الأخضر */
+    --gd: #0fa86c;
+    --gs: #e3faf1;
+    --ink: #101010;    /* الأسود */
+    --bg: #f3f6f4;
+    --red: #c92a2f;
+    --gt: #0b7a4f;     /* أخضر غامق للنص على الخلفية الفاتحة */
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Kufi Arabic", system-ui, -apple-system, Arial, sans-serif;
+    font-size: 1.625rem; line-height: 1.7;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* حلقة تركيز واضحة جدًا */
+  :focus-visible { outline: 6px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 10px #fff; }
+
+  .skip {
+    position: absolute; inset-inline-start: 12px; top: -200px; background: var(--ink); color: #fff;
+    padding: 16px 24px; border-radius: 14px; z-index: 100; font-weight: 800; text-decoration: none;
+  }
+  .skip:focus { top: 12px; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  h1.hello { font-size: 2.5rem; font-weight: 800; margin: 8px 0 0; }
+
+  /* الشعار */
+  .logo { display: flex; flex-direction: column; align-items: center; margin: 28px 0 32px; gap: 14px; }
+  .logo-row { display: flex; align-items: center; gap: 18px; }
+  .logo-mark { width: 92px; height: 92px; border-radius: 28px; background: var(--g); display: grid; place-items: center; }
+  .logo-mark svg { width: 54px; height: 54px; }
+  .logo-ar { font-size: 4.5rem; font-weight: 800; line-height: 1; }
+  .logo-en { font-size: 2rem; font-weight: 800; letter-spacing: .28em; direction: ltr; color: var(--ink); }
+
+  /* الزر الكبير */
+  .start {
+    display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%;
+    min-height: 140px; border: 0; border-radius: 40px; background: var(--g); color: var(--ink);
+    font-size: 2.25rem; font-weight: 800; padding: 24px;
+    box-shadow: 0 10px 24px rgba(15,168,108,.35);
+  }
+  .start:active { transform: scale(.98); }
+  .start svg { width: 56px; height: 56px; flex: none; }
+
+  h2.sec { font-size: 1.75rem; font-weight: 800; margin: 44px 0 16px; }
+
+  .faq { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .faq button {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%;
+    min-height: 96px; padding: 20px 26px; text-align: start;
+    background: #fff; border: 3px solid var(--ink); border-radius: 28px;
+    font-size: 1.875rem; font-weight: 700; line-height: 1.5;
+  }
+  .faq button:hover { background: var(--gs); }
+  .faq .arrow { font-size: 2.25rem; font-weight: 800; flex: none; }
+  .faq .agent button { background: var(--ink); color: #fff; }
+  .faq .agent button:hover { background: #262626; }
+
+  .foot { text-align: center; font-size: 1.25rem; margin-top: 40px; color: #3d4742; }
+
+  /* شاشة المكالمة */
+  .call {
+    position: fixed; inset: 0; z-index: 50; background: var(--bg); color: var(--ink);
+    display: flex; flex-direction: column; padding: 20px 20px 24px; overflow-y: auto;
+  }
+  .call[hidden] { display: none; }
+  .call-inner { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; flex: 1; gap: 18px; }
+  .call-top { text-align: center; }
+  .call-title { font-size: 2rem; font-weight: 800; margin: 0; }
+  .call-title:focus { outline: none; }
+  .status { font-size: 1.75rem; font-weight: 800; color: var(--gt); min-height: 2.6rem; }
+  .timer { font-size: 1.5rem; color: #3d4742; direction: ltr; }
+
+  .avatar-wrap { display: grid; place-items: center; padding: 6px 0; }
+  .halo { width: 120px; height: 120px; border-radius: 50%; background: rgba(31,209,139,.28); display: grid; place-items: center; }
+  .avatar { width: 84px; height: 84px; border-radius: 50%; background: var(--g); display: grid; place-items: center; }
+  .avatar svg { width: 46px; height: 46px; }
+  .halo.pulse { animation: pulse 1.3s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .halo.pulse { animation: none; } }
+
+  .log { flex: 1; min-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 4px; }
+  .msg { padding: 18px 22px; border-radius: 26px; font-size: 1.75rem; line-height: 1.8; white-space: pre-line; max-width: 94%; }
+  .msg.bot { background: #fff; border: 3px solid var(--ink); align-self: flex-start; }
+  .msg.me { background: var(--g); color: var(--ink); font-weight: 700; align-self: flex-end; }
+  .msg .who { display: block; font-size: 1.25rem; font-weight: 800; opacity: .85; margin-bottom: 4px; }
+
+  .agent-banner {
+    background: #fff; color: var(--ink); border-radius: 24px; padding: 12px 20px; font-weight: 800; font-size: 1.5rem; line-height: 1.6; border: 4px solid var(--g);
+  }
+  .agent-banner[hidden] { display: none; }
+
+  .chips { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 10px; }
+  .chips button {
+    flex: none; background: #fff; color: var(--ink); border: 3px solid var(--gd); border-radius: 999px;
+    font-size: 1.5rem; font-weight: 700; padding: 14px 24px; min-height: 64px; white-space: nowrap;
+  }
+
+  .ask { display: flex; gap: 12px; }
+  .ask input {
+    flex: 1; min-width: 0; min-height: 80px; border-radius: 999px; border: 3px solid var(--ink); background: #fff; color: var(--ink);
+    padding: 0 28px; font-size: 1.75rem;
+  }
+  .ask input::placeholder { color: #5d6863; }
+  .ask .send { width: 80px; min-height: 80px; border-radius: 50%; border: 0; background: var(--g); color: var(--ink); font-size: 2rem; font-weight: 800; flex: none; }
+
+  .ctrls { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .ctrls button {
+    min-height: 96px; border-radius: 32px; border: 0; background: var(--ink); color: #fff;
+    font-size: 2rem; font-weight: 800; padding: 12px 16px;
+  }
+  .ctrls button[aria-pressed="true"] { background: var(--g); color: var(--ink); }
+  .end { width: 100%; min-height: 88px; border-radius: 28px; border: 3px solid var(--red); background: var(--red); color: #fff; font-size: 1.875rem; font-weight: 800; margin-bottom: 14px; }
+  .ctrls [hidden] { display: none; }
+  .mic-note { margin: 0; padding: 14px 20px; border-radius: 20px; background: #fff3cd; border: 3px solid #b58100; font-size: 1.4rem; font-weight: 700; line-height: 1.6; }
+  .mic-note[hidden] { display: none; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-height: 760px) { .avatar-wrap { display: none; } }
+  @media (max-width: 420px) {
+    .logo-ar { font-size: 3.75rem; }
+    .start { font-size: 1.9rem; min-height: 124px; }
+    .faq button { font-size: 1.65rem; }
+  }
+
+  /* ترتيب شاشة المكالمة: الصورة في النص، والزر الأحمر تحت */
+  .call { overflow: hidden; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .call-inner { min-height: 0; gap: 14px; }
+  .halo { width: 170px; height: 170px; }
+  .avatar { width: 120px; height: 120px; }
+  .avatar svg { width: 64px; height: 64px; }
+  .halo.ear { box-shadow: 0 0 0 6px var(--g); }
+  .log { min-height: 0; }
+  .end { margin: 0; min-height: 96px; flex: none; }
+  @media (max-height: 760px) { .avatar-wrap { display: grid; } .halo { width: 120px; height: 120px; } .avatar { width: 84px; height: 84px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#start">انتقل إلى زر بدء التواصل</a>
+
+<!-- أيقونة البرق (تُستخدم في الشعار) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="bolt" viewBox="0 0 24 24"><path fill="#101010" d="M13.5 2 4 13.5h6.2L9.3 22 20 9.8h-6.4L13.5 2z"/></symbol>
+</svg>
+
+<main class="wrap" id="main">
+  <h1 class="hello">أهلاً بك 👋</h1>
+
+  <div class="logo" role="img" aria-label="شعار فاهم، Faheem">
+    <div class="logo-row" aria-hidden="true">
+      <div class="logo-mark"><svg><use href="#bolt"/></svg></div>
+      <div class="logo-ar">فاهم</div>
+    </div>
+    <div class="logo-en" aria-hidden="true">FAHEEM</div>
+  </div>
+
+  <button class="start" id="start" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#101010" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+    <span>ابدأ التواصل مع فاهم</span>
+  </button>
+
+  <h2 class="sec" id="faq-title">أسئلة يسألها العملاء عادةً</h2>
+  <ul class="faq" id="faq" aria-labelledby="faq-title"></ul>
+
+  <p class="foot">نموذج أولي · بيانات تجريبية</p>
+</main>
+
+<!-- شاشة المكالمة -->
+<section class="call" id="call" role="dialog" aria-modal="true" aria-labelledby="call-title" hidden>
+  <div class="call-inner">
+    <div class="call-top">
+      <h2 class="call-title" id="call-title" tabindex="-1">مكالمة مع فاهم</h2>
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="timer" id="timer" role="timer" aria-live="off">00:00</div>
+    </div>
+    <div class="avatar-wrap" aria-hidden="true">
+      <div class="halo" id="halo"><div class="avatar"><svg><use href="#bolt"/></svg></div></div>
+    </div>
+    <div class="agent-banner" id="agentBanner" hidden role="status">تم تسجيل طلبك ✅ خلال دقائق بيتواصل معك موظف.</div>
+    <p class="mic-note" id="micNote" role="status" hidden></p>
+    <div class="log" id="log" role="log" aria-label="سجل المحادثة" aria-live="off"></div>
+    <button type="button" class="end" id="endBtn">📞 إنهاء المكالمة</button>
+  </div>
+</section>
+
+<noscript><p class="wrap">لتشغيل فاهم يرجى تفعيل جافا سكربت في المتصفح.</p></noscript>
+
+<script>
+/* ================== إعدادات ================== */
+const CONFIG = {
+  // ضع هنا رابط الخادم اللي يستقبل طلب "أبي موظف خدمة العملاء" (اختياري).
+  // لو تركته فاضي ما يرسل شي، ويظهر للعميل رسالة التأكيد فقط.
+  AGENT_ENDPOINT: "",
+
+  // (اختياري) رابط خادم يحوّل النص إلى صوت أنثوي واضح (Azure / Google / ElevenLabs ...).
+  // يستقبل POST بصيغة JSON: { text, lang, gender } ويرجع ملف صوت (mp3 أو wav).
+  // لو تركته فاضي، تستخدم الصفحة أفضل صوت عربي أنثوي موجود في جهاز العميل.
+  TTS_ENDPOINT: "",
+};
+
+/* ================== الأسئلة الشائعة ================== */
+const FAQ = [
+  ["bill",     "ليش فاتورتي ارتفعت؟"],
+  ["data",     "كم باقي من بياناتي؟"],
+  ["plan",     "أي باقة تناسبني؟"],
+  ["change",   "كيف أغيّر باقتي؟"],
+  ["subs",     "كيف ألغي اشتراك ما أستخدمه؟"],
+  ["recharge", "كيف أشحن رصيدي؟"],
+  ["network",  "الشبكة ضعيفة عندي، وش أسوي؟"],
+  ["port",     "كيف أنقل رقمي لفاهم؟"],
+  ["agent",    "أبي أكلم موظف خدمة العملاء"],
+];
+
+/* ================== ردود فاهم ================== */
+const ANSWERS = {
+  greet: `هلا والله، معك فاهم.\nكيف أقدر أخدمك؟`,
+  bill: `لا تشيل هم، أنا معك.
+فاتورتك ارتفعت أربعة وثلاثين ريال عن الشهر الماضي.
+السبب الأساسي استهلاك اليوتيوب، دفعك خارج الباقة، فارتفعت رسوم الزيادة.
+وفيه اشتراك ترفيه بلس بتسعة وعشرين ريال ما استخدمته من أربعين يوم.
+تبي أقترح لك الحل؟`,
+  data: `باقي لك ثلاثة عشر جيجا من ستين.
+استهلاكك اليومي حوالي ثلاثة جيجا، فبياناتك بتخلص بعد أربعة أيام، والتجديد بعد تسعة.
+نصيحتي: خلّ تشغيل الفيديو تلقائيًا على الواي فاي بس.`,
+  plan: `أنسب لك باقة مية جيجا بمية وتسعة وثلاثين ريال.
+ما فيه معها رسوم زيادة، وتوفر على نفسك حوالي ثلاثين ريال شهريًا.`,
+  change: `تقدر تغيّر باقتك في أي وقت، والباقة الجديدة تبدأ من التجديد القادم.
+وإذا تبي، أرتب لك التغيير الحين.`,
+  subs: `تقدر توقف أي اشتراك بنفسك، أو أوقفه لك الحين.
+وأنصحك توقف ترفيه بلس، لأنك ما استخدمته من أربعين يوم، وتوفر تسعة وعشرين ريال شهريًا.`,
+  recharge: `تقدر تشحن رصيدك ببطاقة مدى أو أبل باي، أو برقم بطاقة الشحن.
+ويوصل الرصيد مباشرة بعد العملية.`,
+  network: `آسف على الإزعاج.
+جرب تشغل وضع الطيران ثم تطفيه، وتأكد إن الشبكة مضبوطة على تلقائي.
+وإذا استمرت المشكلة، أسجل لك بلاغ للفنيين ويتواصلون معك.`,
+  port: `نقل الرقم سهل.
+تحتاج هويتك الوطنية وتكون الشريحة الحالية فعّالة، والنقل ياخذ عادة ساعات قليلة.
+تبي أحوّلك لموظف يكمل معك الإجراءات؟`,
+  agent: `أبشر، سأحوّلك خلال دقائق، وسيتواصل معك موظف خدمة العملاء.`,
+  agentAgain: `طلبك مسجّل، سأحوّلك خلال دقائق، وسيتواصل معك موظف خدمة العملاء.`,
+  thanks: `العفو، أنا في خدمتك دايمًا.`,
+  fallback: `فهمت عليك.
+تقدر تسألني عن أي شي يخص خطك، مثل الفاتورة أو الباقات أو الاشتراكات، أو أحوّلك لموظف خدمة العملاء.`,
+};
+
+function pick(text) {
+  const t = text.replace(/[ً-ْ]/g, "");
+  if (/(موظف|حول|حوّل|بشر|خدمة العملاء|خدمه العملاء|خدمة عملاء|خدمه عملاء|شخص|انسان|إنسان)/.test(t)) return "agent";
+  if (/(شكرا|شكراً|يعطيك العافية|مشكور)/.test(t)) return "thanks";
+  if (/(فاتور|ارتفع|غالي|زاد|ليش)/.test(t)) return "bill";
+  if (/(باقي|متبقي|بيانات|جيجا)/.test(t)) return "data";
+  if (/(الغي|ألغي|اشتراك|اشتراكات)/.test(t)) return "subs";
+  if (/(غير|غيّر|تغيير|تجديد|جدد)/.test(t)) return "change";
+  if (/(انسب|أنسب|اقتراح|باقه|باقة)/.test(t)) return "plan";
+  if (/(شحن|اشحن|رصيد)/.test(t)) return "recharge";
+  if (/(شبكه|شبكة|ضعيف|سرعة|بطيء|انترنت|إنترنت)/.test(t)) return "network";
+  if (/(انقل|نقل|رقمي)/.test(t)) return "port";
+  return "fallback";
+}
+
+/* ================== عناصر الصفحة ================== */
+const $ = (id) => document.getElementById(id);
+const el = {
+  start: $("start"), faq: $("faq"), call: $("call"), title: $("call-title"), status: $("status"),
+  timer: $("timer"), halo: $("halo"), log: $("log"), end: $("endBtn"), banner: $("agentBanner"), note: $("micNote"),
+};
+const state = { live: false, secs: 0, agentRequested: false };
+let tick = null, lastFocus = null, seq = 0, blocked = false;
+const history = [];
+
+FAQ.forEach(([key, q]) => {
+  const li = document.createElement("li");
+  if (key === "agent") li.className = "agent";
+  const b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = `<span></span><span class="arrow" aria-hidden="true">◂</span>`;
+  b.firstChild.textContent = q;
+  b.addEventListener("click", () => openCall(q));
+  li.appendChild(b);
+  el.faq.appendChild(li);
+});
+
+/* ================== صوت فاهم ================== */
+const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+let arVoice = null;
+const FEMALE = /(zariyah|hoda|laila|leila|layla|salma|amira|mariam|maryam|noura|nora|zeina|hala|fatima|female|ليلى|مريم|نورة|هدى)/i;
+const MALE = /(hamed|naayf|naif|maged|majed|tarik|tareq|\bmale\b|ماجد|حامد|نايف|طارق)/i;
+function loadVoice() {
+  if (!synth) return;
+  const score = (v) => (FEMALE.test(v.name) ? 100 : 0) - (MALE.test(v.name) ? 100 : 0) +
+    (/natural|online|neural|premium|enhanced/i.test(v.name) ? 20 : 0) + (/^ar[-_]SA/i.test(v.lang) ? 10 : 0);
+  arVoice = synth.getVoices().filter((v) => /^ar/i.test(v.lang)).sort((x, y) => score(y) - score(x))[0] || null;
+}
+if (synth) { loadVoice(); synth.addEventListener?.("voiceschanged", loadVoice); }
+
+function speak(text, then) {
+  const my = ++seq;
+  stopListening();
+  if (!synth) { then && then(); return; }
+  synth.cancel();
+  setMode("speak");
+  let done = false;
+  const finish = () => { if (done || my !== seq) return; done = true; clearTimeout(guard); then && then(); };
+  // احتياط: الآيفون أحيانًا ما يبلّغ إن الكلام خلص
+  const guard = setTimeout(finish, text.length * 130 + 3000);
+  const parts = text.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  parts.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p);
+    u.lang = arVoice ? arVoice.lang : "ar-SA";
+    if (arVoice) u.voice = arVoice;
+    u.rate = 1; u.pitch = 1.05; u.volume = 1;
+    if (i === parts.length - 1) { u.onend = finish; u.onerror = finish; }
+    synth.speak(u);
+  });
+}
+
+/* ================== فاهم يسمعك (مثل المكالمة، بدون أزرار) ================== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function stopListening() {
+  if (!rec) return;
+  rec.onend = null; rec.onresult = null; rec.onerror = null;
+  try { rec.abort(); } catch (e) {}
+  rec = null;
+}
+function listen() {
+  if (!state.live || !SR || blocked) return;
+  const my = seq;
+  let heard = "";
+  setMode("listen");
+  const r = (rec = new SR());
+  r.lang = "ar-SA"; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
+  r.onresult = (e) => { heard = e.results[0][0].transcript; };
+  r.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      blocked = true;
+      note(location.protocol === "file:"
+        ? "الميكروفون ما يشتغل لأن الصفحة مفتوحة كملف. لازم تنفتح من رابط https."
+        : "اسمح للمتصفح باستخدام الميكروفون، ثم ابدأ المكالمة من جديد.");
+    }
+  };
+  // نرد بعد ما يتقفل الميكروفون تمامًا، عشان صوت فاهم ما ينقطع في الآيفون
+  r.onend = () => {
+    rec = null;
+    if (!state.live || my !== seq) return;
+    if (heard.trim()) handle(heard);
+    else setTimeout(() => { if (state.live && my === seq) listen(); }, 200);
+  };
+  try { r.start(); } catch (e) { setTimeout(() => { if (state.live && my === seq) listen(); }, 500); }
+}
+
+function setMode(m) {
+  el.halo.classList.toggle("pulse", m === "speak" || m === "think");
+  el.halo.classList.toggle("ear", m === "listen");
+  el.status.textContent = { speak: "فاهم يتكلم...", listen: "تفضّل، أنا أسمعك", think: "لحظة..." }[m] || "";
+}
+function note(t) { el.note.textContent = t; el.note.hidden = !t; }
+
+/* ================== المحادثة ================== */
+function addMsg(who, text) {
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.innerHTML = `<span class="who"></span><span class="body"></span>`;
+  d.querySelector(".who").textContent = who === "bot" ? "فاهم" : "أنت";
+  d.querySelector(".body").textContent = text;
+  el.log.appendChild(d);
+  el.log.scrollTop = el.log.scrollHeight;
+  history.push({ who, text });
+}
+function say(text) { addMsg("bot", text); speak(text, listen); }
+
+function handle(text) {
+  const v = (text || "").trim();
+  if (!v || !state.live) return;
+  const my = ++seq;
+  stopListening();
+  addMsg("me", v);
+  setMode("think");
+  setTimeout(() => {
+    if (my !== seq || !state.live) return;
+    let k = pick(v);
+    if (k === "agent") {
+      if (state.agentRequested) k = "agentAgain";
+      else { state.agentRequested = true; requestAgent(); el.banner.hidden = false; }
+    }
+    say(ANSWERS[k]);
+  }, 250);
+}
+
+function requestAgent() {
+  if (!CONFIG.AGENT_ENDPOINT) return;
+  fetch(CONFIG.AGENT_ENDPOINT, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "customer_service_request", time: new Date().toISOString(), transcript: history }),
+  }).catch(() => {});
+}
+
+/* ================== فتح وإنهاء المكالمة ================== */
+const fmt = (n) => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
+
+function openCall(firstQuestion) {
+  lastFocus = document.activeElement;
+  Object.assign(state, { live: true, secs: 0, agentRequested: false });
+  blocked = false; history.length = 0;
+  el.log.innerHTML = ""; el.banner.hidden = true; el.timer.textContent = "00:00";
+  note(!SR ? "هذا المتصفح ما يدعم الرد بالصوت. افتح الرابط في Safari أو Chrome، مو من داخل واتساب."
+       : !window.isSecureContext ? "الرد بالصوت يحتاج إن الصفحة تنفتح من رابط https." : "");
+  el.call.hidden = false;
+  document.body.style.overflow = "hidden";
+  el.title.focus();
+  clearInterval(tick);
+  tick = setInterval(() => { state.secs++; el.timer.textContent = fmt(state.secs); }, 1000);
+  // الترحيب يبدأ مع الضغطة نفسها، وهذا شرط الآيفون لتشغيل الصوت
+  addMsg("bot", ANSWERS.greet);
+  speak(ANSWERS.greet, firstQuestion ? () => handle(firstQuestion) : listen);
+}
+
+function endCall() {
+  seq++;
+  stopListening();
+  if (synth) synth.cancel();
+  clearInterval(tick); tick = null;
+  state.live = false;
+  el.call.hidden = true;
+  document.body.style.overflow = "";
+  (lastFocus && lastFocus.focus ? lastFocus : el.start).focus();
+}
+
+el.start.addEventListener("click", () => openCall());
+el.end.addEventListener("click", endCall);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !el.call.hidden) endCall(); });
+</script>
+</body>
+</html>
